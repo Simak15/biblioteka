@@ -127,6 +127,16 @@ header.top{border-bottom-width:1px}
 .ntype{border-bottom-color:var(--acc);color:var(--mute)}
 .note .body mark{background:light-dark(#efe6c8,#4a4328)}
 </style>
+  <style>
+.pdfwrap{background:light-dark(#dedad3,#100e0c);overflow-y:auto;overflow-x:hidden;max-height:min(78vh,900px);padding:12px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.pdfpage{position:relative;background:#fff;border:1px solid var(--hair);width:100%;max-width:100%}
+.pdfpage .laduje{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8a7b6a;font-size:14px}
+.pdfbox.pelny{position:fixed;inset:0;z-index:60;border:0;display:flex;flex-direction:column;background:var(--bg)}
+.pdfbox.pelny .pdfwrap{flex:1 1 auto;max-height:none;padding:16px}
+body.blokada{overflow:hidden}
+.side{flex:1 1 420px}
+.main{flex:999 1 480px}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1102,6 +1112,132 @@ window.addEventListener('hashchange', route);
   }
   route();
 })();
+</script>
+  <script>
+const klucz = f => f && (f.path ? f.path : String(f.id));
+
+function pdfHtml(f) {
+  return `<div class="pdfhead"><span style="font-weight:600;color:var(--ink);overflow-wrap:anywhere">${esc(f.name)} <span class="sm mute">· ${kb(f.size)}</span></span>
+    <span class="row" style="gap:6px"><button class="btn s p" data-get="${esc(klucz(f))}" type="button">Pobierz</button><button class="btn s" id="pFull" type="button">Pełny ekran</button></span></div>
+  <div class="row" role="toolbar" aria-label="Czytnik PDF" style="gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);align-items:center">
+    <span class="sm mute" id="pNum">—</span>
+    <span class="grow"></span>
+    <button class="btn s" id="pOut" type="button" aria-label="Pomniejsz">−</button>
+    <button class="btn s" id="pIn" type="button" aria-label="Powiększ">+</button>
+    <button class="btn s" id="pSel" type="button">Zaznaczenie → wpis</button>
+  </div>
+  <div class="pdfwrap" id="pdfWrap" data-asset-pdf="${esc(klucz(f))}"><p class="sm mute" style="padding:20px">Wczytuję PDF…</p></div>
+  <p class="sm mute" style="margin:0;padding:10px 14px">Zaznacz tekst i kliknij „Zaznaczenie → wpis”, a trafi do notatek z numerem strony.</p>`;
+}
+
+async function startPdf() {
+  const wrap = $('#pdfWrap');
+  if (!wrap || !window.pdfjsLib) return;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  try {
+    const blob = await assetBlob(wrap.dataset.assetPdf);
+    const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+    S.pdf = { doc, zoom: 1, narysowane: new Set() };
+    await ulozStrony();
+    on('#pIn', 'click', () => { S.pdf.zoom = Math.min(3, S.pdf.zoom + .25); ulozStrony(); });
+    on('#pOut', 'click', () => { S.pdf.zoom = Math.max(.5, S.pdf.zoom - .25); ulozStrony(); });
+    on('#pFull', 'click', () => {
+      const box = $('#pdfBox');
+      const pelny = box.classList.toggle('pelny');
+      document.body.classList.toggle('blokada', pelny);
+      $('#pFull').textContent = pelny ? 'Zamknij' : 'Pełny ekran';
+      ulozStrony();
+    });
+    on('#pSel', 'click', () => {
+      const sel = window.getSelection();
+      const t = String(sel || '').replace(/\s+/g, ' ').trim();
+      if (!t) { toast('Najpierw zaznacz tekst w PDF.'); return; }
+      let strona = '';
+      const node = sel.anchorNode;
+      const host = node && (node.nodeType === 1 ? node : node.parentElement);
+      const kart = host && host.closest('.pdfpage');
+      if (kart) strona = kart.dataset.p;
+      if ($('#pdfBox').classList.contains('pelny')) $('#pFull').click();
+      const el = $('#noteText');
+      if (el) {
+        el.value = (el.value ? el.value.replace(/\s*$/, '\n\n') : '') + '> ' + t + '\n';
+        if (strona) $('#notePage').value = strona;
+        el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        toast('Zaznaczenie wklejone do nowego wpisu.');
+      }
+    });
+  } catch (e) {
+    wrap.innerHTML = '<p class="sm mute" style="padding:20px">Nie udało się wczytać PDF-u. Możesz go pobrać przyciskiem wyżej.</p>';
+  }
+}
+
+async function ulozStrony() {
+  const wrap = $('#pdfWrap'); if (!wrap || !S.pdf) return;
+  const { doc } = S.pdf;
+  S.pdf.narysowane = new Set();
+  if (S.pdf.obs) S.pdf.obs.disconnect();
+  const pelny = $('#pdfBox') && $('#pdfBox').classList.contains('pelny');
+  const dostepna = Math.max(220, wrap.clientWidth - 24);
+  const szer = (pelny ? Math.min(dostepna, 980) : dostepna) * S.pdf.zoom;
+  wrap.innerHTML = '';
+  const pierwsza = await doc.getPage(1);
+  const proporcja = pierwsza.getViewport({ scale: 1 });
+  for (let i = 1; i <= doc.numPages; i++) {
+    const d = document.createElement('div');
+    d.className = 'pdfpage';
+    d.dataset.p = i;
+    d.style.width = Math.round(szer) + 'px';
+    d.style.height = Math.round(szer * proporcja.height / proporcja.width) + 'px';
+    d.innerHTML = '<div class="laduje">strona ' + i + '</div>';
+    wrap.appendChild(d);
+  }
+  const num = $('#pNum'); if (num) num.textContent = doc.numPages + (doc.numPages === 1 ? ' strona' : ' stron');
+  const obs = new IntersectionObserver(wpisy => {
+    wpisy.forEach(w => { if (w.isIntersecting) rysujStrone(w.target, szer); });
+  }, { root: wrap, rootMargin: '600px 0px' });
+  wrap.querySelectorAll('.pdfpage').forEach(d => obs.observe(d));
+  S.pdf.obs = obs;
+  wrap.addEventListener('scroll', pokazNumer, { passive: true });
+}
+
+function pokazNumer() {
+  const wrap = $('#pdfWrap'); if (!wrap || !S.pdf) return;
+  const strony = [...wrap.querySelectorAll('.pdfpage')];
+  const srodek = wrap.scrollTop + wrap.clientHeight / 2;
+  const teraz = strony.find(d => d.offsetTop <= srodek && d.offsetTop + d.offsetHeight >= srodek) || strony[0];
+  const num = $('#pNum');
+  if (num && teraz) num.textContent = 'strona ' + teraz.dataset.p + ' z ' + S.pdf.doc.numPages;
+}
+
+async function rysujStrone(host, szer) {
+  const nr = +host.dataset.p;
+  if (!S.pdf || S.pdf.narysowane.has(nr)) return;
+  S.pdf.narysowane.add(nr);
+  try {
+    const page = await S.pdf.doc.getPage(nr);
+    const vp0 = page.getViewport({ scale: 1 });
+    const skala = szer / vp0.width;
+    const vp = page.getViewport({ scale: skala });
+    const gestosc = Math.min(2, window.devicePixelRatio || 1);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(vp.width * gestosc);
+    canvas.height = Math.round(vp.height * gestosc);
+    canvas.style.width = '100%';
+    host.style.height = Math.round(vp.height) + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(gestosc, gestosc);
+    host.innerHTML = '';
+    host.appendChild(canvas);
+    const layer = document.createElement('div');
+    layer.className = 'textLayer';
+    host.appendChild(layer);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    try {
+      const tc = await page.getTextContent();
+      await pdfjsLib.renderTextLayer({ textContentSource: tc, container: layer, viewport: vp, textDivs: [] }).promise;
+    } catch (e) {}
+  } catch (e) { host.innerHTML = '<div class="laduje">nie udało się narysować strony ' + nr + '</div>'; }
+}
 </script>
 </body>
 </html>
