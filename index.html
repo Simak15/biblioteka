@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteka artykułów</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f5efe6,#1e1a16);
+  --panel:light-dark(#fffdf9,#272119);
+  --ink:light-dark(#33291f,#f0e9df);
+  --body:light-dark(#574a3c,#cbc0b2);
+  --mute:light-dark(#8a7b6a,#9a8d7c);
+  --line:light-dark(#d8cbb8,#423829);
+  --hair:light-dark(#e8dfd1,#352c21);
+  --acc:light-dark(#9a5f3c,#d79a6e);
+  --accink:#ffffff;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--body);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{color:var(--ink);margin:0;font-weight:700;letter-spacing:-.01em}
+a{color:var(--ink);text-underline-offset:3px}
+a:hover{color:var(--acc)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);font-size:16px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+::placeholder{color:var(--mute)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--line);color:var(--bg)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.p:hover{background:#a82d18;border-color:#a82d18;color:#fff}
+.btn.s{min-height:36px;padding:0 10px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:default}
+.band{padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.between{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.lab{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.chip{min-height:38px;padding:0 12px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--body);font-weight:500;font-size:14px}
+.chip:hover{border-color:var(--line);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--line);border-color:var(--line);color:var(--bg);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px}
+header.top{border-bottom:2px solid var(--line);padding-block:12px;background:var(--panel)}
+h1.big{font-size:clamp(30px,4.6vw,50px);line-height:1.02;letter-spacing:-.025em}
+/* tabela artykułów */
+table.list{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line)}
+table.list th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+table.list td{padding:14px;border-bottom:1px solid var(--hair);vertical-align:top}
+table.list tr:last-child td{border-bottom:0}
+table.list tbody tr:hover td{background:light-dark(#f4f1ec,#2a2621)}
+table.list a.t{display:block;font-size:19px;font-weight:700;line-height:1.25;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+table.list a.t:hover{color:var(--acc);text-decoration:underline}
+.tags{color:var(--mute);font-size:14px}
+@media(max-width:720px){
+ table.list,table.list tbody,table.list tr,table.list td{display:block;width:100%}
+ table.list thead{display:none}
+ table.list tr{border-bottom:1px solid var(--line);padding:4px 0}
+ table.list tr:last-child{border-bottom:0}
+ table.list td{border:0;padding:4px 14px}
+ table.list td:first-child{padding-top:14px}
+ table.list td:last-child{padding-bottom:14px}
+ table.list td[data-l]::before{content:attr(data-l) ' ';font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+}
+.cols{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.main{flex:999 1 520px;min-width:0}
+.side{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:22px}
+/* notatki */
+.note{padding:22px 0;border-bottom:1px solid var(--hair)}
+.note:last-child{border-bottom:0}
+.ntype{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);border-bottom:2px solid var(--acc);padding-bottom:2px}
+.note .body{font-size:17px;line-height:1.6;color:var(--ink);max-width:66ch}
+.note .body h3{font-size:18px;margin:14px 0 4px;letter-spacing:0}
+.note .body ul,.note .body ol{padding-left:20px;margin:8px 0}
+.note .body li{margin:3px 0}
+.note .body blockquote{margin:12px 0;padding:2px 0 2px 16px;border-left:3px solid var(--acc)}
+.note .body mark{background:light-dark(#f7e7a8,#5a4a14);color:var(--ink);padding:0 2px}
+.note .body code{display:block;overflow-x:auto;white-space:pre;padding:12px 16px;background:light-dark(#f1ede7,#2a2621);border:1px solid var(--hair);font:400 18px/1.4 Inter,system-ui,sans-serif}
+.note .body img{display:block;max-width:100%;margin:12px 0 4px;border:1px solid var(--hair)}
+.note .body figcaption{font-size:14px;color:var(--mute)}
+.note .body p{margin:8px 0}
+.cm{margin:12px 0 0 18px;padding-left:14px;border-left:1px solid var(--hair);font-size:15px}
+.toolbar{display:flex;flex-wrap:wrap;gap:0}
+.toolbar button{min-width:44px;min-height:40px;padding:0 10px;border:1px solid var(--hair);border-right-width:0;background:transparent;color:var(--body);font-size:14px;font-weight:700}
+.toolbar button:last-child{border-right-width:1px}
+.toolbar button:hover{background:var(--line);color:var(--bg)}
+/* pdf */
+.pdfbox{border:1px solid var(--line);background:var(--panel)}
+.pdfhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.pdfpage{position:relative;margin:0 auto;background:#fff;border:1px solid var(--hair)}
+.pdfpage canvas{display:block;width:100%;height:auto}
+.textLayer{position:absolute;inset:0;overflow:hidden;opacity:.25;line-height:1}
+.textLayer span{position:absolute;white-space:pre;transform-origin:0 0;color:transparent}
+.textLayer ::selection{background:rgba(200,55,30,.65)}
+dialog{border:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--body);max-width:min(640px,92vw);padding:0}
+dialog::backdrop{background:light-dark(rgba(20,20,19,.4),rgba(0,0,0,.6))}
+.dlg{padding:22px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:var(--line);color:var(--bg);padding:10px 18px;font-weight:700;font-size:15px;opacity:0;transition:.18s;z-index:50;pointer-events:none;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.bar{height:3px;background:var(--hair)}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.rule{border-top:2px solid var(--line)}
+.stamp{display:inline-block;padding:4px 10px;border:2px solid var(--acc);color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-1.5deg)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<style>
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.005em}
+table.list a.t{font-family:Lora,Georgia,serif;font-weight:600}
+.btn,.chip,input,textarea,select,.card,table.list,.pdfbox,dialog{border-radius:3px}
+header.top{border-bottom-width:1px}
+.stamp{display:none}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.btn:hover{background:var(--hair);color:var(--ink);border-color:var(--ink)}
+.btn.p:hover{background:var(--acc);border-color:var(--acc);color:var(--accink);filter:brightness(1.1)}
+.ntype{border-bottom-color:var(--acc);color:var(--mute)}
+.note .body mark{background:light-dark(#efe6c8,#4a4328)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fflate/0.8.2/umd/index.js"></script>
+<script>
+/* ======================================================================
+   USTAWIENIA BIBLIOTEKI — jedyne miejsce, które się zmienia w tym pliku.
+   owner = nazwa konta GitHub, na którym leży prywatne repozytorium z danymi
+   repo  = nazwa tego repozytorium
+   ====================================================================== */
+const CFG = { owner: 'Simak15', repo: 'biblioteka-artykulow' };
+
+/* ---------- drobiazgi ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const b64 = str => btoa(unescape(encodeURIComponent(str)));
+const unb64 = str => decodeURIComponent(escape(atob(str.replace(/\n/g, ''))));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const MON = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const datePl = s => { if (!s) return ''; const p = String(s).slice(0, 10).split('-'); if (p.length < 3) return s; return +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0]; };
+function plural(n, f) { n = +n || 0; const r = n % 10, rr = n % 100; return n + ' ' + (n === 1 ? f[0] : r >= 2 && r <= 4 && (rr < 12 || rr > 14) ? f[1] : f[2]); }
+const PL_W = ['wpis', 'wpisy', 'wpisów'], PL_P = ['plik', 'pliki', 'plików'], PL_K = ['komentarz', 'komentarze', 'komentarzy'], PL_A = ['artykuł', 'artykuły', 'artykułów'];
+const kb = n => n == null ? '' : n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' kB';
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2800); }
+function dialog(html) { $('#dlgBody').innerHTML = html; $('#dlg').showModal(); }
+function closeDialog() { $('#dlg').close(); }
+
+/* ---------- stan ---------- */
+const LS = 'biblioteka-artykulow';
+const S = {
+  token: '', owner: CFG.owner, repo: CFG.repo, user: null,
+  index: null, article: null, view: 'login',
+  field: 'Wszystkie', tag: '', q: '', doi: '', detected: null,
+  noteType: 'Konkluzja', busy: false, pdf: null
+};
+function saveLocal() {
+  try { localStorage.setItem(LS, JSON.stringify({ token: S.token })); } catch (e) {}
+}
+function loadLocal() {
+  try { S.token = (JSON.parse(localStorage.getItem(LS) || '{}')).token || ''; } catch (e) {}
+  S.owner = CFG.owner; S.repo = CFG.repo;
+}
+function forget() { try { localStorage.removeItem(LS); } catch (e) {} S.token = ''; S.user = null; S.index = null; S.article = null; S.view = 'login'; render(); }
+
+const TYPES = { 'Konkluzja': '#f0a500', 'Cenna uwaga': '#7fd1c1', 'Metoda': '#8ab4f8', 'Krytyka': '#f08a6c', 'Cytat': '#c3a6e0', 'Pytanie': '#9bd17e', 'Pomysł': '#e5a3c8', 'Inne': '#c9cdd6' };
+const HINTS = {
+  'Konkluzja': 'Co z tego artykułu wynika? Pisz długo: ## nagłówek, - lista, ==zakreślenie==, $wzór$.',
+  'Cenna uwaga': 'Co warto zapamiętać?', 'Metoda': 'Jak to zbadano albo policzono?',
+  'Krytyka': 'Co budzi wątpliwości?', 'Cytat': 'Fragment dosłowny — podaj stronę.',
+  'Pytanie': 'Czego jeszcze nie wiesz?', 'Pomysł': 'Do czego możesz to wykorzystać?', 'Inne': 'Dowolna notatka.'
+};
+
+/* ---------- GitHub ---------- */
+const API = 'https://api.github.com';
+async function gh(path, opts = {}) {
+  const r = await fetch(path.startsWith('http') ? path : API + path, {
+    ...opts,
+    headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + S.token, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) }
+  });
+  if (r.status === 401) throw new Error('Klucz dostępu jest nieważny albo wygasł. Zaloguj się ponownie.');
+  if (r.status === 403) throw new Error('GitHub odmówił dostępu. Sprawdź uprawnienia klucza do tego repozytorium.');
+  if (r.status === 404) { const e = new Error('404'); e.code = 404; throw e; }
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} throw new Error('GitHub: ' + (m || r.status)); }
+  return r;
+}
+const ghJson = async (p, o) => (await gh(p, o)).json();
+const repoPath = () => '/repos/' + S.owner + '/' + S.repo;
+
+async function getFile(path) {
+  try {
+    const d = await ghJson(repoPath() + '/contents/' + path + '?ref=HEAD&t=' + Date.now());
+    return { data: JSON.parse(unb64(d.content)), sha: d.sha };
+  } catch (e) { if (e.code === 404) return null; throw e; }
+}
+async function putFile(path, data, sha, msg) {
+  const body = { message: msg || ('aktualizacja ' + path), content: b64(JSON.stringify(data, null, 2)) };
+  if (sha) body.sha = sha;
+  const d = await ghJson(repoPath() + '/contents/' + path, { method: 'PUT', body: JSON.stringify(body) });
+  return d.content.sha;
+}
+/* zapis z ponowieniem, gdy ktoś zapisał w międzyczasie */
+async function saveJson(path, mutate, msg) {
+  for (let i = 0; i < 3; i++) {
+    const cur = await getFile(path);
+    const next = mutate(cur ? cur.data : null);
+    try { return { data: next, sha: await putFile(path, next, cur ? cur.sha : null, msg) }; }
+    catch (e) { if (i === 2 || !/409|sha|conflict/i.test(e.message)) throw e; }
+  }
+}
+
+/* ---------- pliki w wydaniach (Releases) ---------- */
+async function ensureRelease() {
+  const rels = await ghJson(repoPath() + '/releases?per_page=100');
+  const mine = rels.filter(r => /^pliki-\d+$/.test(r.tag_name)).sort((a, b) => +a.tag_name.slice(6) - +b.tag_name.slice(6));
+  const last = mine[mine.length - 1];
+  if (last && last.assets.length < 980) return last;
+  const n = last ? +last.tag_name.slice(6) + 1 : 1;
+  return ghJson(repoPath() + '/releases', {
+    method: 'POST',
+    body: JSON.stringify({ tag_name: 'pliki-' + n, name: 'Pliki ' + n, body: 'Magazyn plików biblioteki. Nie usuwaj tego wydania.' })
+  });
+}
+async function uploadAsset(file, onProgress) {
+  const rel = await ensureRelease();
+  const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, '-').slice(-90);
+  const name = uid() + '.' + safe;
+  const buf = await file.arrayBuffer();
+  const r = await fetch('https://uploads.github.com' + repoPath() + '/releases/' + rel.id + '/assets?name=' + encodeURIComponent(name), {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + S.token, 'Content-Type': file.type || 'application/octet-stream', Accept: 'application/vnd.github+json' },
+    body: buf
+  });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} throw new Error('Nie udało się wysłać pliku: ' + (m || r.status)); }
+  const a = await r.json();
+  return { id: a.id, name: file.name, stored: name, size: file.size, type: file.type, added: today(), release: rel.tag_name };
+}
+const blobCache = new Map();
+async function assetBlob(id) {
+  if (blobCache.has(id)) return blobCache.get(id);
+  const r = await gh(repoPath() + '/releases/assets/' + id, { headers: { Accept: 'application/octet-stream' } });
+  const b = await r.blob();
+  blobCache.set(id, b);
+  return b;
+}
+async function downloadAsset(f) {
+  toast('Pobieram ' + f.name + '…');
+  const b = await assetBlob(f.id);
+  const url = URL.createObjectURL(b);
+  const a = document.createElement('a');
+  a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/* ---------- Crossref ---------- */
+function stripTags(s) { const d = document.createElement('div'); d.innerHTML = String(s || '').replace(/<\/?jats:[^>]*>/g, ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+async function fromDoi(raw) {
+  const doi = String(raw).trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
+  if (!/^10\.\d{4,9}\//.test(doi)) throw new Error('To nie wygląda na numer DOI. Przykład: 10.1038/nature14539');
+  const r = await fetch('https://api.crossref.org/works/' + encodeURIComponent(doi), { headers: { Accept: 'application/json' } });
+  if (r.status === 404) throw new Error('Crossref nie zna tego DOI. Sprawdź numer albo dodaj artykuł ręcznie.');
+  if (!r.ok) throw new Error('Crossref nie odpowiada (' + r.status + '). Spróbuj za chwilę.');
+  const m = (await r.json()).message;
+  const au = (m.author || []).map(a => [a.given, a.family].filter(Boolean).join(' ') || a.name).filter(Boolean);
+  const dp = (m.issued && m.issued['date-parts'] && m.issued['date-parts'][0]) || [];
+  return {
+    doi, title: Array.isArray(m.title) ? m.title[0] : m.title || '(bez tytułu)',
+    authors: au, journal: (m['container-title'] || [])[0] || m.publisher || '',
+    year: dp[0] || '', volume: m.volume || '', issue: m.issue || '', pages: m.page || '',
+    abstract: stripTags(m.abstract), url: m.URL || ('https://doi.org/' + doi), type: m.type || ''
+  };
+}
+function authorsShort(a) { if (!a || !a.length) return ''; return a.length > 3 ? a[0] + ' i in.' : a.join(', '); }
+function citation(a, style) {
+  const fam = n => { const p = String(n).trim().split(' '); return p.pop() + (p.length ? ', ' + p.map(x => x[0] + '.').join(' ') : ''); };
+  const ini = n => { const p = String(n).trim().split(' '); const f = p.pop(); return f + ' ' + p.map(x => x[0]).join(''); };
+  const A = a.authors || [], y = a.year || 'b.d.', j = a.journal || '', v = a.volume || '', is = a.issue || '', pg = a.pages || '';
+  if (style === 'APA') return `${A.map(fam).join(', ')} (${y}). ${a.title}. ${j}${v ? ', ' + v : ''}${is ? '(' + is + ')' : ''}${pg ? ', ' + pg : ''}. https://doi.org/${a.doi}`;
+  if (style === 'MLA') return `${A.length ? fam(A[0]) : ''}${A.length > 1 ? ', i in.' : ''} "${a.title}." ${j}${v ? ', vol. ' + v : ''}${is ? ', no. ' + is : ''}, ${y}${pg ? ', s. ' + pg : ''}.`;
+  if (style === 'Vancouver') return `${A.map(ini).join(', ')}. ${a.title}. ${j}. ${y}${v ? ';' + v : ''}${is ? '(' + is + ')' : ''}${pg ? ':' + pg : ''}.`;
+  const key = (A.length ? String(A[0]).split(' ').pop().toLowerCase().replace(/[^a-z]/g, '') : 'praca') + y;
+  return `@article{${key},\n  author = {${A.join(' and ')}},\n  title = {${a.title}},\n  journal = {${j}},\n  year = {${y}}${v ? ',\n  volume = {' + v + '}' : ''}${is ? ',\n  number = {' + is + '}' : ''}${pg ? ',\n  pages = {' + pg + '}' : ''},\n  doi = {${a.doi}}\n}`;
+}
+</script>
+<script>
+/* ---------- notatki: zapis tekstu na HTML ---------- */
+function mdToHtml(src, imgs) {
+  const lines = String(src || '').split('\n');
+  let out = '', list = null;
+  const inline = t => esc(t)
+    .replace(/==([^=]+)==/g, '<mark>$1</mark>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>')
+    .replace(/!\[([^\]]*)\]\(asset:(\d+)\)/g, (m, cap, id) => `<figure style="margin:12px 0"><img data-asset="${id}" alt="${cap || 'Obrazek w notatce'}" loading="lazy"><figcaption>${cap}</figcaption></figure>`)
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const closeList = () => { if (list) { out += '</' + list + '>'; list = null; } };
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (!l) { closeList(); continue; }
+    let m;
+    if (m = l.match(/^\$\$?(.+?)\$\$?$/)) { closeList(); out += '<code>' + esc(m[1]) + '</code>'; continue; }
+    if (m = l.match(/^#{2,3}\s+(.*)$/)) { closeList(); out += '<h3>' + inline(m[1]) + '</h3>'; continue; }
+    if (m = l.match(/^>\s?(.*)$/)) { closeList(); out += '<blockquote>' + inline(m[1]) + '</blockquote>'; continue; }
+    if (m = l.match(/^[-*]\s+(.*)$/)) { if (list !== 'ul') { closeList(); out += '<ul>'; list = 'ul'; } out += '<li>' + inline(m[1]) + '</li>'; continue; }
+    if (m = l.match(/^\d+[.)]\s+(.*)$/)) { if (list !== 'ol') { closeList(); out += '<ol>'; list = 'ol'; } out += '<li>' + inline(m[1]) + '</li>'; continue; }
+    closeList(); out += '<p>' + inline(l) + '</p>';
+  }
+  closeList();
+  return out;
+}
+/* obrazki w notatkach pobieramy po wyrenderowaniu */
+function hydrateImages(root) {
+  (root || document).querySelectorAll('img[data-asset]').forEach(async img => {
+    const id = img.dataset.asset; img.removeAttribute('data-asset');
+    try { img.src = URL.createObjectURL(await assetBlob(id)); } catch (e) { img.replaceWith(Object.assign(document.createElement('p'), { className: 'sm mute', textContent: 'Nie udało się wczytać obrazka.' })); }
+  });
+}
+
+/* ---------- dane biblioteki ---------- */
+const IDX = 'biblioteka/index.json';
+const artPath = id => 'biblioteka/artykuly/' + id + '.json';
+
+async function loadIndex() {
+  const f = await getFile(IDX);
+  if (f) { S.index = f.data; return; }
+  await saveJson(IDX, () => ({ wersja: 1, utworzono: today(), artykuly: [] }), 'start biblioteki');
+  S.index = { wersja: 1, utworzono: today(), artykuly: [] };
+}
+async function loadArticle(id) {
+  if (S.justSaved && S.justSaved.id === id) { S.article = S.justSaved; return; }
+  for (let i = 0; i < 3; i++) {
+    const f = await getFile(artPath(id));
+    if (f) { S.article = f.data; return; }
+    await new Promise(r => setTimeout(r, 1200));
+  }
+  throw new Error('Nie znalazłem pliku tego artykułu w repozytorium.');
+}
+async function addArticle(meta, field, tags, file) {
+  const id = uid();
+  let files = [];
+  if (file) files = [await uploadAsset(file)];
+  const art = { id, ...meta, dziedzina: field || 'Bez dziedziny', tagi: tags, dodany: today(), pliki: files, wpisy: [] };
+  await saveJson(artPath(id), () => art, 'nowy artykuł: ' + meta.title.slice(0, 60));
+  const r = await saveJson(IDX, cur => {
+    const d = cur || { wersja: 1, utworzono: today(), artykuly: [] };
+    if (d.artykuly.some(a => a.doi && a.doi === meta.doi)) return d;
+    d.artykuly = [{ id, doi: meta.doi, title: meta.title, authors: meta.authors, journal: meta.journal, year: meta.year, dziedzina: art.dziedzina, tagi: tags, dodany: art.dodany, wpisow: 0, plikow: files.length }, ...d.artykuly];
+    return d;
+  }, 'spis: ' + meta.title.slice(0, 50));
+  S.index = r.data;
+  S.justSaved = art;
+  return id;
+}
+async function updateArticle(mutate, msg) {
+  const r = await saveJson(artPath(S.article.id), cur => mutate(cur || S.article), msg);
+  S.article = r.data;
+  S.justSaved = r.data;
+  const idx = await saveJson(IDX, cur => {
+    const d = cur || { wersja: 1, artykuly: [] };
+    const row = d.artykuly.find(a => a.id === S.article.id);
+    if (row) { row.wpisow = S.article.wpisy.length; row.plikow = S.article.pliki.length; row.dziedzina = S.article.dziedzina; row.tagi = S.article.tagi; row.title = S.article.title; }
+    return d;
+  }, 'spis: aktualizacja');
+  S.index = idx.data;
+}
+</script>
+<script>
+/* ---------- widoki ---------- */
+const on = (sel, ev, fn) => { const e = $(sel); if (e) e.addEventListener(ev, fn); };
+const onAll = (sel, ev, fn) => document.querySelectorAll(sel).forEach(e => e.addEventListener(ev, fn));
+async function guard(fn) {
+  if (S.busy) return;
+  S.busy = true;
+  try { await fn(); } catch (e) { console.error(e); toast(e.message || 'Coś poszło nie tak.'); } finally { S.busy = false; }
+}
+function render() {
+  app.innerHTML = S.view === 'login' ? viewLogin() : S.view === 'article' ? viewArticle() : viewList();
+  (S.view === 'login' ? bindLogin : S.view === 'article' ? bindArticle : bindList)();
+  window.scrollTo(0, 0);
+}
+
+/* ===== logowanie ===== */
+function viewLogin() {
+  return `<div style="min-height:100vh;display:flex;flex-direction:column">
+  <header class="top band"><div class="wrap between"><div class="eyebrow">Biblioteka artykułów</div><div class="sm mute num">${esc(today())}</div></div></header>
+  <div class="band" style="flex:1 1 auto;padding-block:clamp(32px,6vw,72px)"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:clamp(32px,5vw,72px);align-items:flex-start">
+    <div style="flex:999 1 440px">
+      <div class="stamp">Dostęp tylko dla zaproszonych</div>
+      <h1 class="big" style="margin:20px 0 18px;max-width:14ch">Zaloguj się, żeby wejść do biblioteki</h1>
+      <p style="margin:0;max-width:54ch;font-size:18px">Bez zalogowania nie widać tu nic: ani tytułów, ani notatek, ani plików PDF. Artykuły leżą w prywatnym repozytorium na GitHubie i widzą je tylko osoby dopisane do niego.</p>
+      <table class="list" style="margin-top:32px;max-width:560px"><tbody>
+        <tr><td data-l="1" style="width:38%;font-weight:700;color:var(--ink)">PDF bez limitu</td><td class="sm">Pliki trafiają do wydań repozytorium, więc strona się nie zapycha.</td></tr>
+        <tr><td data-l="2" style="font-weight:700;color:var(--ink)">Nic nie znika</td><td class="sm">Strona nie potrafi niczego usunąć. Pliki i wpisy tylko przybywają.</td></tr>
+        <tr><td data-l="3" style="font-weight:700;color:var(--ink)">Widać, kto co dopisał</td><td class="sm">Każdy wpis i komentarz jest podpisany nazwą z GitHuba.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card" style="flex:1 1 360px;max-width:460px">
+      <div class="lab">Wejście</div>
+      <p class="sm mute" style="margin:6px 0 0">Biblioteka: <b style="color:var(--ink)">${esc(S.owner)}/${esc(S.repo)}</b></p>
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
+        <label class="sm" style="font-weight:700;color:var(--ink)">Twój klucz dostępu z GitHuba
+          <input id="token" type="password" value="${esc(S.token)}" placeholder="github_pat_…" autocomplete="off" required style="margin-top:5px"></label>
+        <label class="row sm" style="align-items:center;gap:10px;min-height:44px;flex-wrap:nowrap"><input type="checkbox" id="remember" checked style="width:18px;height:18px;accent-color:var(--acc);flex:none">Zapamiętaj mnie na tym urządzeniu</label>
+        <button class="btn p" id="loginBtn" type="submit" style="min-height:50px">Wejdź do biblioteki</button>
+      </form>
+      <p class="sm mute" style="margin:16px 0 0">Klucz zapisuje się tylko w tej przeglądarce i trafia wyłącznie do GitHuba. Możesz go w każdej chwili unieważnić na swoim koncie.</p>
+      <button class="btn s" id="howto" type="button" style="margin-top:12px">Pierwszy raz tutaj?</button>
+    </div>
+  </div></div></div>`;
+}
+function bindLogin() {
+  on('#howto', 'click', () => dialog(`<h2 style="font-size:21px">Co trzeba zrobić raz</h2>
+    <ol style="padding-left:20px;line-height:1.6">
+      <li style="margin:10px 0"><b>Konto na GitHubie</b> — darmowe, na <a href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup</a>.</li>
+      <li style="margin:10px 0"><b>Zaproszenie</b> — podaj właścicielowi biblioteki swoją nazwę użytkownika. Dostaniesz zaproszenie e-mailem, przyjmij je.</li>
+      <li style="margin:10px 0"><b>Własny klucz</b> — <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">wygeneruj tutaj</a>: w <b>Repository access</b> wybierz <b>Only select repositories</b> i wskaż <b>${esc(CFG.owner)}/${esc(CFG.repo)}</b>, a w <b>Permissions → Repository</b> dodaj <b>Contents</b> i ustaw <b>Read and write</b>.</li>
+      <li style="margin:10px 0"><b>Wklej klucz</b> w pole obok. Zapisze się tylko w tej przeglądarce.</li>
+    </ol>
+    <p class="sm mute">Klucz pokazuje się tylko raz — jeśli go zgubisz, wygeneruj nowy. Każda osoba ma swój własny, więc widać, kto co dopisał.</p>
+    <button class="btn" id="dlgClose" type="button" style="margin-top:8px">Zamknij</button>`));
+  on('#loginForm', 'submit', e => {
+    e.preventDefault();
+    guard(async () => {
+      const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'Sprawdzam…';
+      S.owner = CFG.owner; S.repo = CFG.repo; S.token = $('#token').value.trim();
+      try {
+        S.user = await ghJson('/user');
+        try { await ghJson(repoPath()); }
+        catch (err) { throw new Error(err.code === 404 ? 'Twój klucz nie ma dostępu do biblioteki ' + S.owner + '/' + S.repo + '. Poproś właściciela o zaproszenie do repozytorium, a w kluczu wybierz to repozytorium i uprawnienie Contents: Read and write.' : err.message); }
+        await loadIndex();
+        if ($('#remember').checked) saveLocal(); else try { localStorage.removeItem(LS); } catch (e) {}
+        S.view = 'list'; render(); toast('Cześć, ' + (S.user.login || '') + '!');
+      } finally { if ($('#loginBtn')) { btn.disabled = false; btn.textContent = 'Wejdź do biblioteki'; } }
+    });
+  });
+}
+
+/* ===== lista ===== */
+function topBar() {
+  return `<header class="top band"><div class="wrap between">
+    <div class="eyebrow">Biblioteka artykułów</div>
+    <div class="row sm" style="align-items:center;gap:16px">
+      <span class="mute">Zalogowany jako <b style="color:var(--ink)">@${esc(S.user ? S.user.login : '')}</b></span>
+      <button class="btn s" id="exportBtn" type="button">Pobierz bibliotekę</button>
+      <button class="btn s" id="logout" type="button">Wyloguj</button>
+    </div></div></header>`;
+}
+function viewList() {
+  const arts = (S.index && S.index.artykuly) || [];
+  const fields = ['Wszystkie', ...new Set(arts.map(a => a.dziedzina).filter(Boolean))];
+  const tags = [...new Set(arts.flatMap(a => a.tagi || []))].sort((x, y) => x.localeCompare(y, 'pl'));
+  const q = S.q.trim().toLowerCase();
+  const rows = arts.filter(a =>
+    (S.field === 'Wszystkie' || a.dziedzina === S.field) && (!S.tag || (a.tagi || []).includes(S.tag)) &&
+    ([a.title, a.journal, a.dziedzina, (a.authors || []).join(' '), (a.tagi || []).join(' '), a.doi].join(' ').toLowerCase().includes(q)));
+  const d = S.detected;
+  return `${topBar()}
+  <main class="band" style="padding-block:32px 64px"><div class="wrap">
+    <h1 style="font-size:clamp(30px,4.4vw,48px);line-height:1.02;letter-spacing:-.025em">Wklej DOI, resztę uzupełnię</h1>
+    <form id="doiForm" class="row" style="margin-top:22px;max-width:780px">
+      <label for="doi" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Numer DOI</label>
+      <input id="doi" value="${esc(S.doi)}" placeholder="np. 10.1038/nature14539" style="flex:1 1 280px;min-height:56px;font-size:18px">
+      <button class="btn p" id="doiBtn" type="submit" style="min-height:56px">Wykryj artykuł</button>
+    </form>
+    ${d ? `<section class="card" style="margin-top:24px">
+      <div class="sm mute">${esc([d.journal, d.year, d.volume && 'tom ' + d.volume, d.pages && 's. ' + d.pages].filter(Boolean).join(', '))}</div>
+      <h2 style="margin:6px 0 8px;font-size:26px;line-height:1.15">${esc(d.title)}</h2>
+      <div style="font-weight:600;color:var(--ink)">${esc(authorsShort(d.authors)) || '<span class="mute">brak autorów w Crossref</span>'}</div>
+      ${d.abstract ? `<p style="margin:10px 0 0;max-width:64ch">${esc(d.abstract.slice(0, 700))}${d.abstract.length > 700 ? '…' : ''}</p>` : '<p class="sm mute" style="margin:10px 0 0">Crossref nie ma abstraktu tego artykułu — dopiszesz go w notatkach.</p>'}
+      <div class="row" style="margin-top:18px">
+        <label class="sm" style="flex:1 1 200px;font-weight:600;color:var(--ink)">Dziedzina<input id="newField" list="fieldList" value="${esc(S.newField || '')}" placeholder="np. Medycyna" style="margin-top:5px"></label>
+        <label class="sm" style="flex:2 1 260px;font-weight:600;color:var(--ink)">Tagi, po przecinku<input id="newTags" value="${esc(S.newTags || '')}" placeholder="statystyka, metodologia" style="margin-top:5px"></label>
+      </div>
+      <datalist id="fieldList">${fields.filter(f => f !== 'Wszystkie').map(f => `<option value="${esc(f)}"></option>`).join('')}</datalist>
+      <div class="row" style="margin-top:18px;align-items:center">
+        <input type="file" id="newPdf" accept="application/pdf,.pdf" style="flex:1 1 260px;padding:10px">
+        <button class="btn p" id="addBtn" type="button">Dodaj do biblioteki</button>
+      </div>
+      <div class="bar" id="upBar" style="margin-top:14px;display:none"><i></i></div>
+    </section>` : ''}
+
+    <div class="row" style="margin-top:40px">
+      ${fields.map(f => `<button class="chip" data-field="${esc(f)}" aria-pressed="${S.field === f}">${esc(f)} ${f === 'Wszystkie' ? arts.length : arts.filter(a => a.dziedzina === f).length}</button>`).join('')}
+      ${tags.map(t => `<button class="chip" data-tag="${esc(t)}" aria-pressed="${S.tag === t}">#${esc(t)}</button>`).join('')}
+    </div>
+    <div class="between" style="margin-top:20px">
+      <div class="sm mute">${rows.length} z ${plural(arts.length, PL_A)}</div>
+      <input id="q" value="${esc(S.q)}" placeholder="Szukaj w tytułach, autorach, tagach" aria-label="Szukaj" style="flex:0 1 320px">
+    </div>
+    <div style="margin-top:14px">
+      ${rows.length ? `<table class="list"><thead><tr>
+        <th style="width:48%">Artykuł</th><th style="width:22%">Dziedzina i tagi</th><th style="width:18%">Autorzy</th><th style="width:12%;text-align:right">Notatki</th>
+      </tr></thead><tbody>
+      ${rows.map(a => `<tr>
+        <td data-l="Artykuł"><a class="t" href="#/a/${a.id}">${esc(a.title)}</a><div class="sm mute" style="margin-top:4px">${esc([a.journal, a.year].filter(Boolean).join(', '))}${a.doi ? ' · ' + esc(a.doi) : ''}</div></td>
+        <td data-l="Dziedzina"><div style="font-weight:700;color:var(--ink)">${esc(a.dziedzina || '—')}</div><div class="tags">${(a.tagi || []).map(t => '#' + esc(t)).join(' ')}</div></td>
+        <td data-l="Autorzy" class="sm">${esc(authorsShort(a.authors)) || '<span class="mute">—</span>'}</td>
+        <td data-l="Notatki" class="sm num" style="text-align:right"><span style="color:var(--ink);font-weight:700">${a.wpisow || 0}</span> ${(a.wpisow || 0) === 1 ? 'wpis' : 'wpisów'}<div class="mute">${plural(a.plikow || 0, PL_P)}</div></td>
+      </tr>`).join('')}
+      </tbody></table>` : `<p class="card">${arts.length ? 'Nic nie pasuje. Zmień dziedzinę, tag albo wpisane słowo.' : 'Biblioteka jest pusta. Wklej pierwszy numer DOI u góry.'}</p>`}
+    </div>
+  </div></main>`;
+}
+function bindList() {
+  on('#logout', 'click', forget);
+  on('#exportBtn', 'click', exportDialog);
+  onAll('[data-field]', 'click', e => { S.field = e.currentTarget.dataset.field; render(); });
+  onAll('[data-tag]', 'click', e => { const t = e.currentTarget.dataset.tag; S.tag = S.tag === t ? '' : t; render(); });
+  on('#q', 'input', e => { S.q = e.target.value; const v = e.target.selectionStart; render(); const el = $('#q'); el.focus(); el.setSelectionRange(v, v); });
+  on('#doiForm', 'submit', e => {
+    e.preventDefault();
+    S.doi = $('#doi').value;
+    guard(async () => {
+      const b = $('#doiBtn'); b.disabled = true; b.textContent = 'Szukam…';
+      try {
+        const meta = await fromDoi(S.doi);
+        const dup = (S.index.artykuly || []).find(a => a.doi === meta.doi);
+        if (dup) { toast('Ten artykuł już jest w bibliotece.'); location.hash = '#/a/' + dup.id; return; }
+        S.detected = meta; render();
+      } finally { const bb = $('#doiBtn'); if (bb) { bb.disabled = false; bb.textContent = 'Wykryj artykuł'; } }
+    });
+  });
+  on('#newField', 'input', e => S.newField = e.target.value);
+  on('#newTags', 'input', e => S.newTags = e.target.value);
+  on('#addBtn', 'click', () => guard(async () => {
+    const b = $('#addBtn'); b.disabled = true; b.textContent = 'Zapisuję…';
+    const bar = $('#upBar'); if (bar) bar.style.display = 'block';
+    try {
+      const file = ($('#newPdf').files || [])[0];
+      const tags = (S.newTags || '').split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean);
+      const id = await addArticle(S.detected, (S.newField || '').trim(), [...new Set(tags)], file);
+      S.detected = null; S.doi = ''; S.newField = ''; S.newTags = '';
+      toast('Dodano do biblioteki.');
+      location.hash = '#/a/' + id;
+    } finally { const bb = $('#addBtn'); if (bb) { bb.disabled = false; bb.textContent = 'Dodaj do biblioteki'; } }
+  }));
+}
+</script>
+<script>
+/* ===== artykuł ===== */
+function viewArticle() {
+  const a = S.article;
+  if (!a) return `${topBar()}<main class="band" style="padding-block:40px"><div class="wrap"><p>Wczytuję artykuł…</p></div></main>`;
+  const counts = {};
+  a.wpisy.forEach(n => counts[n.typ] = (counts[n.typ] || 0) + 1);
+  const used = ['Wszystkie', ...Object.keys(TYPES).filter(t => counts[t])];
+  const filter = used.includes(S.noteFilter) ? S.noteFilter : 'Wszystkie';
+  const notes = a.wpisy.filter(n => filter === 'Wszystkie' || n.typ === filter);
+  const cites = ['APA', 'MLA', 'Vancouver', 'BibTeX'];
+  const cs = cites.includes(S.citeStyle) ? S.citeStyle : 'APA';
+  const pdfs = a.pliki.filter(f => /pdf$/i.test(f.name) || f.type === 'application/pdf');
+  return `${topBar()}
+  <main class="band" style="padding-block:20px 64px"><div class="wrap">
+    <a href="#/" class="sm mute" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none">← Wróć do biblioteki</a>
+    <header class="hr" style="border-top:0;padding-bottom:26px;border-bottom:1px solid var(--line)">
+      <h1 style="margin:10px 0;max-width:24ch;font-size:clamp(28px,3.8vw,44px);line-height:1.05;letter-spacing:-.02em">${esc(a.title)}</h1>
+      <div style="color:var(--ink)">${esc((a.authors || []).join(', '))}</div>
+      <div class="sm mute">${esc([a.journal, a.year, a.volume && 'tom ' + a.volume, a.pages && 's. ' + a.pages].filter(Boolean).join(', '))}${a.doi ? ' · DOI: ' + esc(a.doi) : ''} · <a href="${esc(a.url || ('https://doi.org/' + a.doi))}" target="_blank" rel="noopener">otwórz u wydawcy</a></div>
+      <div class="row" style="margin-top:18px;align-items:center">
+        <label class="sm mute" style="display:flex;align-items:center;gap:8px">Dziedzina <input id="field" value="${esc(a.dziedzina)}" style="width:170px;min-height:44px"></label>
+        ${(a.tagi || []).map(t => `<span class="chip" style="display:inline-flex;align-items:center;padding-right:0;cursor:default">#${esc(t)}<button type="button" data-untag="${esc(t)}" aria-label="Usuń tag ${esc(t)}" style="width:40px;height:40px;border:0;background:transparent;color:var(--mute);font-size:18px">×</button></span>`).join('')}
+        <form id="tagForm" class="row" style="gap:8px;flex-wrap:nowrap"><input id="tagNew" placeholder="Nowy tag" aria-label="Nowy tag" style="width:150px;min-height:44px"><button class="btn p" type="submit">Dodaj tag</button></form>
+      </div>
+    </header>
+    <div class="cols" style="margin-top:30px">
+      <div class="main">
+        ${a.abstract ? `<section><h2 style="font-size:19px">Abstrakt</h2><p style="margin:6px 0 0;max-width:66ch">${esc(a.abstract)}</p></section>` : ''}
+        <section style="margin-top:36px">
+          <div class="between hr" style="border-top:0;padding-bottom:12px;border-bottom:1px solid var(--line);align-items:baseline">
+            <h2 style="font-size:26px;line-height:1.15">Moje notatki</h2>
+            <span class="sm mute">${plural(a.wpisy.length, PL_W)} · ${plural(a.wpisy.reduce((s, n) => s + (n.komentarze || []).length, 0), PL_K)}</span>
+          </div>
+          <form id="noteForm" class="card" style="margin-top:20px">
+            <div style="font-weight:600;color:var(--ink);margin-bottom:10px">Nowy wpis</div>
+            <div class="row" style="gap:8px">${Object.keys(TYPES).map(t => `<button type="button" class="chip" data-type="${esc(t)}" aria-pressed="${S.noteType === t}">${esc(t)}</button>`).join('')}</div>
+            <div class="toolbar" style="margin:14px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+              <button type="button" data-wrap="**" title="Pogrubienie"><b>B</b></button>
+              <button type="button" data-wrap="*" title="Kursywa"><i>I</i></button>
+              <button type="button" data-wrap="==" title="Zakreślacz" style="padding:0 12px">Zakreśl</button>
+              <button type="button" data-pre="## " title="Nagłówek">H</button>
+              <button type="button" data-pre="- " title="Lista">•</button>
+              <button type="button" data-pre="> " title="Cytat">❝</button>
+              <button type="button" data-wrap="$" title="Wzór">∑</button>
+              <button type="button" id="imgBtn" title="Obrazek" style="padding:0 12px">Obrazek</button>
+            </div>
+            <textarea id="noteText" rows="6" placeholder="${esc(HINTS[S.noteType])}" style="font-size:17px;line-height:1.55;resize:vertical"></textarea>
+            <div class="between" style="margin-top:12px">
+              <label class="sm mute" style="display:flex;align-items:center;gap:8px">Strona w PDF <input id="notePage" inputmode="numeric" style="width:76px;min-height:44px"></label>
+              <button class="btn p" id="noteBtn" type="submit">Dodaj wpis</button>
+            </div>
+            <input type="file" id="noteImg" accept="image/*" hidden>
+            <p class="sm mute" style="margin:10px 0 0">Obrazek możesz też wkleić ze schowka (Ctrl+V) prosto w to pole.</p>
+          </form>
+          <div class="row" style="gap:6px;margin-top:22px">${used.map(t => `<button type="button" data-filter="${esc(t)}" style="min-height:40px;padding:0 10px;border:0;border-bottom:3px solid ${filter === t ? 'var(--acc)' : 'transparent'};background:transparent;color:${filter === t ? 'var(--ink)' : 'var(--mute)'};font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase">${esc(t)} ${t === 'Wszystkie' ? a.wpisy.length : counts[t]}</button>`).join('')}</div>
+          <div id="notes">${notes.map(n => noteHtml(n)).join('') || '<p class="hr" style="padding-top:24px">Nie ma tu jeszcze wpisów tego rodzaju.</p>'}</div>
+        </section>
+      </div>
+      <div class="side">
+        <section class="pdfbox" id="pdfBox">
+          ${pdfs.length ? pdfHtml(pdfs[0]) : `<div style="padding:20px"><p class="sm mute" style="margin:0">Ten artykuł nie ma jeszcze pliku PDF.</p></div>`}
+        </section>
+        <section class="card" style="padding:16px">
+          <h3 class="sm" style="letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px">Pliki artykułu</h3>
+          ${a.pliki.map(f => `<div class="between hr" style="padding:10px 0;gap:8px"><span style="overflow-wrap:anywhere;color:var(--ink)">${esc(f.name)} <span class="sm mute">· ${kb(f.size)} · dodany ${datePl(f.added)}</span></span><span class="row" style="gap:6px">${/pdf$/i.test(f.name) ? `<button class="btn s" data-open="${f.id}" type="button">Otwórz</button>` : ''}<button class="btn s" data-get="${f.id}" type="button">Pobierz</button></span></div>`).join('') || '<p class="sm mute">Brak plików.</p>'}
+          <label class="btn" style="width:100%;margin-top:12px;border-style:dashed">Dodaj kolejny plik<input type="file" id="moreFile" hidden></label>
+          <div class="bar" id="fileBar" style="margin-top:12px;display:none"><i></i></div>
+          <p class="sm mute" style="margin:12px 0 0">Plików nie da się tu usunąć ani nadpisać — nowy dochodzi obok starego.</p>
+        </section>
+        <section class="card" style="padding:18px">
+          <div class="between"><h3 style="font-size:19px">Cytowanie</h3>
+            <div class="row" style="gap:4px">${cites.map(c => `<button type="button" class="chip" data-cite="${c}" aria-pressed="${cs === c}">${c}</button>`).join('')}</div></div>
+          <p style="margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:84px;font-size:16px">${esc(citation(a, cs))}</p>
+          <button class="btn" id="copyCite" type="button">Kopiuj cytowanie</button>
+        </section>
+      </div>
+    </div>
+  </div></main>`;
+}
+function noteHtml(n) {
+  return `<article class="note" data-note="${n.id}">
+    <div class="row sm" style="gap:14px;align-items:baseline"><span class="ntype">${esc(n.typ)}</span><span class="mute">${n.autor ? '@' + esc(n.autor) + ' · ' : ''}${n.strona ? 'strona ' + esc(n.strona) : 'cały artykuł'} · ${datePl(n.dodany)}</span></div>
+    <div class="body">${mdToHtml(n.tresc)}</div>
+    ${(n.komentarze || []).map(c => `<p class="cm"><span class="mute sm">${c.autor ? '@' + esc(c.autor) + ', ' : ''}${datePl(c.dodany)} ·</span> ${esc(c.tresc)}</p>`).join('')}
+    <form class="row" data-cform="${n.id}" style="margin:12px 0 0 20px;display:none"><input placeholder="Twój komentarz" aria-label="Komentarz" style="flex:1 1 200px;min-height:44px"><button class="btn p" type="submit">Zapisz</button></form>
+    <div class="row" style="gap:22px;margin-top:4px">
+      <button type="button" class="sm" data-comment="${n.id}" style="min-height:44px;border:0;background:transparent;color:var(--acc);font-weight:600">Skomentuj</button>
+      <button type="button" class="sm" data-edit="${n.id}" style="min-height:44px;border:0;background:transparent;color:var(--mute)">Edytuj</button>
+    </div>
+  </article>`;
+}
+function pdfHtml(f) {
+  return `<div class="pdfhead"><span style="font-weight:600;color:var(--ink);overflow-wrap:anywhere">${esc(f.name)} <span class="sm mute">· ${kb(f.size)}</span></span>
+    <span class="row" style="gap:6px"><button class="btn s p" data-get="${f.id}" type="button">Pobierz</button></span></div>
+  <div class="row" role="toolbar" aria-label="Czytnik PDF" style="gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);align-items:center">
+    <button class="btn s" id="pPrev" type="button" aria-label="Poprzednia strona">‹</button>
+    <span class="sm" id="pNum">—</span>
+    <button class="btn s" id="pNext" type="button" aria-label="Następna strona">›</button>
+    <button class="btn s" id="pOut" type="button" aria-label="Pomniejsz">−</button>
+    <button class="btn s" id="pIn" type="button" aria-label="Powiększ">+</button>
+    <button class="btn s" id="pSel" type="button">Zaznaczenie → wpis</button>
+  </div>
+  <div style="padding:14px;background:light-dark(#dedad3,#100e0c);overflow:auto;max-height:720px"><div class="pdfpage" id="pdfPage" data-asset-pdf="${f.id}"><p class="sm mute" style="padding:20px">Wczytuję PDF…</p></div></div>
+  <p class="sm mute" style="margin:0;padding:12px 16px">Zaznacz tekst na stronie i kliknij „Zaznaczenie → wpis”. Trafi do notatek razem z numerem strony.</p>`;
+}
+</script>
+<script>
+/* ===== obsługa artykułu ===== */
+function bindArticle() {
+  on('#logout', 'click', forget);
+  on('#exportBtn', 'click', exportDialog);
+  hydrateImages(document);
+  const a = S.article;
+  if (!a) return;
+
+  /* dziedzina i tagi */
+  on('#field', 'change', e => guard(async () => {
+    const v = e.target.value.trim() || 'Bez dziedziny';
+    await updateArticle(cur => ({ ...cur, dziedzina: v }), 'dziedzina: ' + v);
+    toast('Zapisano dziedzinę.');
+  }));
+  on('#tagForm', 'submit', e => {
+    e.preventDefault();
+    const t = $('#tagNew').value.trim().replace(/^#/, '');
+    if (!t) return;
+    guard(async () => { await updateArticle(cur => ({ ...cur, tagi: [...new Set([...(cur.tagi || []), t])] }), 'tag: ' + t); render(); });
+  });
+  onAll('[data-untag]', 'click', e => {
+    const t = e.currentTarget.dataset.untag;
+    guard(async () => { await updateArticle(cur => ({ ...cur, tagi: (cur.tagi || []).filter(x => x !== t) }), 'tag zdjęty'); render(); });
+  });
+
+  /* edytor */
+  onAll('[data-type]', 'click', e => { S.noteType = e.currentTarget.dataset.type; const t = $('#noteText').value; render(); $('#noteText').value = t; $('#noteText').focus(); });
+  onAll('[data-filter]', 'click', e => { S.noteFilter = e.currentTarget.dataset.filter; render(); });
+  const ta = () => $('#noteText');
+  const surround = (pre, post) => {
+    const el = ta(); const s = el.selectionStart, e2 = el.selectionEnd, v = el.value;
+    const sel = v.slice(s, e2) || 'tekst';
+    el.value = v.slice(0, s) + pre + sel + (post || '') + v.slice(e2);
+    el.focus(); el.setSelectionRange(s + pre.length, s + pre.length + sel.length);
+  };
+  onAll('[data-wrap]', 'click', e => { const w = e.currentTarget.dataset.wrap; surround(w, w); });
+  onAll('[data-pre]', 'click', e => {
+    const el = ta(), p = e.currentTarget.dataset.pre;
+    const s = el.selectionStart, v = el.value;
+    const ls = v.lastIndexOf('\n', s - 1) + 1;
+    el.value = v.slice(0, ls) + p + v.slice(ls);
+    el.focus(); el.setSelectionRange(s + p.length, s + p.length);
+  });
+  on('#imgBtn', 'click', () => $('#noteImg').click());
+  on('#noteImg', 'change', e => { const f = e.target.files[0]; if (f) insertImage(f); });
+  on('#noteText', 'paste', e => {
+    const it = [...(e.clipboardData && e.clipboardData.items || [])].find(i => i.type.startsWith('image/'));
+    if (it) { e.preventDefault(); insertImage(it.getAsFile()); }
+  });
+  on('#noteForm', 'submit', e => {
+    e.preventDefault();
+    const txt = ta().value.trim();
+    if (!txt) { toast('Wpis jest pusty.'); return; }
+    const page = $('#notePage').value.replace(/\D/g, '');
+    guard(async () => {
+      const b = $('#noteBtn'); b.disabled = true; b.textContent = 'Zapisuję…';
+      try {
+        const note = { id: uid(), typ: S.noteType, strona: page, tresc: txt, dodany: today(), autor: S.user ? S.user.login : '', komentarze: [] };
+        await updateArticle(cur => ({ ...cur, wpisy: [note, ...cur.wpisy] }), 'wpis: ' + S.noteType);
+        S.noteFilter = 'Wszystkie'; render(); toast('Wpis zapisany.');
+      } finally { const bb = $('#noteBtn'); if (bb) { bb.disabled = false; bb.textContent = 'Dodaj wpis'; } }
+    });
+  });
+
+  /* komentarze i edycja wpisów */
+  onAll('[data-comment]', 'click', e => {
+    const f = document.querySelector(`[data-cform="${e.currentTarget.dataset.comment}"]`);
+    f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+    if (f.style.display === 'flex') f.querySelector('input').focus();
+  });
+  onAll('[data-cform]', 'submit', e => {
+    e.preventDefault();
+    const id = e.currentTarget.dataset.cform, inp = e.currentTarget.querySelector('input');
+    const txt = inp.value.trim(); if (!txt) return;
+    guard(async () => {
+      await updateArticle(cur => ({ ...cur, wpisy: cur.wpisy.map(n => n.id === id ? { ...n, komentarze: [...(n.komentarze || []), { tresc: txt, dodany: today(), autor: S.user ? S.user.login : '' }] } : n) }), 'komentarz');
+      render(); toast('Komentarz dopisany.');
+    });
+  });
+  onAll('[data-edit]', 'click', e => {
+    const id = e.currentTarget.dataset.edit;
+    const n = a.wpisy.find(x => x.id === id);
+    dialog(`<h2 style="font-size:21px">Edycja wpisu</h2>
+      <p class="sm mute">Poprzednia wersja zostaje w historii repozytorium, więc nic nie ginie.</p>
+      <textarea id="eText" rows="10" style="font-size:17px;margin-top:10px">${esc(n.tresc)}</textarea>
+      <div class="row" style="margin-top:12px"><button class="btn p" id="eSave" type="button">Zapisz</button><button class="btn" id="dlgClose" type="button">Anuluj</button></div>`);
+    on('#eSave', 'click', () => {
+      const v = $('#eText').value.trim(); if (!v) return;
+      closeDialog();
+      guard(async () => { await updateArticle(cur => ({ ...cur, wpisy: cur.wpisy.map(x => x.id === id ? { ...x, tresc: v, zmieniony: today() } : x) }), 'poprawka wpisu'); render(); toast('Zapisano.'); });
+    });
+  });
+
+  /* pliki */
+  onAll('[data-get]', 'click', e => { const f = a.pliki.find(x => String(x.id) === e.currentTarget.dataset.get); if (f) guard(() => downloadAsset(f)); });
+  onAll('[data-open]', 'click', e => {
+    const f = a.pliki.find(x => String(x.id) === e.currentTarget.dataset.open);
+    if (f) { $('#pdfBox').innerHTML = pdfHtml(f); bindArticle(); }
+  });
+  on('#moreFile', 'change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    guard(async () => {
+      const bar = $('#fileBar'); if (bar) bar.style.display = 'block';
+      toast('Wysyłam ' + f.name + '…');
+      const asset = await uploadAsset(f);
+      await updateArticle(cur => ({ ...cur, pliki: [...cur.pliki, asset] }), 'plik: ' + f.name);
+      render(); toast('Plik dodany.');
+    });
+  });
+
+  /* cytowanie */
+  onAll('[data-cite]', 'click', e => { S.citeStyle = e.currentTarget.dataset.cite; render(); });
+  on('#copyCite', 'click', async () => {
+    try { await navigator.clipboard.writeText(citation(a, S.citeStyle || 'APA')); toast('Skopiowano cytowanie.'); }
+    catch (e) { toast('Przeglądarka nie dała skopiować — zaznacz tekst ręcznie.'); }
+  });
+
+  startPdf();
+}
+async function insertImage(file) {
+  if (!file) return;
+  await guard(async () => {
+    toast('Wysyłam obrazek…');
+    const asset = await uploadAsset(file);
+    await updateArticle(cur => ({ ...cur, pliki: [...cur.pliki, asset] }), 'obrazek do notatki');
+    const el = $('#noteText');
+    const txt = (el.value ? el.value.replace(/\s*$/, '\n') : '') + '![podpis obrazka](asset:' + asset.id + ')\n';
+    const keep = txt;
+    render();
+    const el2 = $('#noteText'); if (el2) { el2.value = keep; el2.focus(); }
+    toast('Obrazek w notatce. Zmień „podpis obrazka” na swój.');
+  });
+}
+
+/* ===== czytnik PDF ===== */
+async function startPdf() {
+  const host = $('#pdfPage');
+  if (!host || !window.pdfjsLib) return;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const id = host.dataset.assetPdf;
+  try {
+    const blob = await assetBlob(id);
+    const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+    S.pdf = { doc, page: 1, scale: 1.1 };
+    await drawPage();
+    on('#pPrev', 'click', () => { if (S.pdf.page > 1) { S.pdf.page--; drawPage(); } });
+    on('#pNext', 'click', () => { if (S.pdf.page < S.pdf.doc.numPages) { S.pdf.page++; drawPage(); } });
+    on('#pIn', 'click', () => { S.pdf.scale = Math.min(3, S.pdf.scale + .2); drawPage(); });
+    on('#pOut', 'click', () => { S.pdf.scale = Math.max(.6, S.pdf.scale - .2); drawPage(); });
+    on('#pSel', 'click', () => {
+      const t = String(window.getSelection() || '').replace(/\s+/g, ' ').trim();
+      if (!t) { toast('Najpierw zaznacz tekst na stronie PDF.'); return; }
+      const el = $('#noteText');
+      if (el) {
+        el.value = (el.value ? el.value.replace(/\s*$/, '\n\n') : '') + '> ' + t + '\n';
+        $('#notePage').value = String(S.pdf.page);
+        el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        toast('Zaznaczenie wklejone do nowego wpisu.');
+      }
+    });
+  } catch (e) {
+    host.innerHTML = '<p class="sm mute" style="padding:20px">Nie udało się wczytać PDF-u. Możesz go pobrać przyciskiem wyżej.</p>';
+  }
+}
+async function drawPage() {
+  const host = $('#pdfPage'); if (!host || !S.pdf) return;
+  const page = await S.pdf.doc.getPage(S.pdf.page);
+  const vp = page.getViewport({ scale: S.pdf.scale });
+  host.innerHTML = '';
+  host.style.width = Math.round(vp.width) + 'px';
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+  host.appendChild(canvas);
+  const layer = document.createElement('div');
+  layer.className = 'textLayer'; host.appendChild(layer);
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  try {
+    const tc = await page.getTextContent();
+    await pdfjsLib.renderTextLayer({ textContentSource: tc, container: layer, viewport: vp, textDivs: [] }).promise;
+  } catch (e) {}
+  const n = $('#pNum'); if (n) n.textContent = S.pdf.page + ' z ' + S.pdf.doc.numPages;
+}
+
+/* ===== kopia całej biblioteki ===== */
+function exportDialog() {
+  dialog(`<h2 style="font-size:21px">Pobierz bibliotekę</h2>
+    <p>Zrobię plik ZIP z całym spisem i wszystkimi notatkami (po jednym pliku tekstowym na artykuł).</p>
+    <label class="row sm" style="align-items:center;gap:10px;min-height:44px;flex-wrap:nowrap"><input type="checkbox" id="withPdf" style="width:20px;height:20px;accent-color:var(--acc);flex:none">Dołącz też wszystkie pliki PDF i obrazki</label>
+    <p class="sm mute">Z plikami kopia może ważyć setki megabajtów i powstawać kilka minut.</p>
+    <div class="row" style="margin-top:12px"><button class="btn p" id="expGo" type="button">Pobierz ZIP</button><button class="btn" id="dlgClose" type="button">Anuluj</button></div>
+    <div class="bar" id="expBar" style="margin-top:14px;display:none"><i></i></div>
+    <p class="sm mute" id="expMsg" style="margin:8px 0 0"></p>`);
+  on('#expGo', 'click', () => guard(() => doExport($('#withPdf').checked)));
+}
+async function doExport(withFiles) {
+  const bar = $('#expBar'), msg = $('#expMsg'), go = $('#expGo');
+  if (bar) bar.style.display = 'block';
+  if (go) { go.disabled = true; go.textContent = 'Pracuję…'; }
+  const arts = (S.index.artykuly || []);
+  const files = { 'spis.json': fflate.strToU8(JSON.stringify(S.index, null, 2)) };
+  let done = 0;
+  for (const row of arts) {
+    const f = await getFile(artPath(row.id));
+    if (!f) continue;
+    const a = f.data;
+    let md = '# ' + a.title + '\n\n' + (a.authors || []).join(', ') + '\n' + [a.journal, a.year].filter(Boolean).join(', ') + '\nDOI: ' + (a.doi || '—') + '\nDziedzina: ' + a.dziedzina + '\nTagi: ' + (a.tagi || []).map(t => '#' + t).join(' ') + '\n\n';
+    if (a.abstract) md += '## Abstrakt\n\n' + a.abstract + '\n\n';
+    md += '## Notatki\n\n';
+    a.wpisy.forEach(n => {
+      md += '### ' + n.typ + (n.strona ? ' (strona ' + n.strona + ')' : '') + ' — ' + datePl(n.dodany) + '\n\n' + n.tresc + '\n\n';
+      (n.komentarze || []).forEach(c => md += '> Komentarz ' + datePl(c.dodany) + ': ' + c.tresc + '\n\n');
+    });
+    md += '## Pliki\n\n' + (a.pliki.map(p => '- ' + p.name + ' (' + kb(p.size) + ')').join('\n') || '- brak') + '\n';
+    const safe = (a.title || 'artykul').replace(/[^\p{L}\p{N} _-]+/gu, '').slice(0, 70).trim() || a.id;
+    files['notatki/' + safe + '.md'] = fflate.strToU8(md);
+    files['dane/' + a.id + '.json'] = fflate.strToU8(JSON.stringify(a, null, 2));
+    if (withFiles) {
+      for (const p of a.pliki) {
+        try { files['pliki/' + safe + '/' + p.name] = new Uint8Array(await (await assetBlob(p.id)).arrayBuffer()); } catch (e) {}
+      }
+    }
+    done++;
+    const pct = Math.round(done / Math.max(1, arts.length) * 100);
+    if (bar) bar.firstElementChild.style.width = pct + '%';
+    if (msg) msg.textContent = done + ' z ' + arts.length + ' artykułów…';
+  }
+  const zip = fflate.zipSync(files, { level: 6 });
+  const url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
+  const a2 = document.createElement('a');
+  a2.href = url; a2.download = 'biblioteka-' + today() + '.zip';
+  document.body.appendChild(a2); a2.click(); a2.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  if (go) { go.disabled = false; go.textContent = 'Pobierz ZIP'; }
+  if (msg) msg.textContent = 'Gotowe.';
+  toast('Kopia pobrana.');
+}
+
+/* ===== routing i start ===== */
+document.addEventListener('click', e => { if (e.target.id === 'dlgClose') closeDialog(); });
+async function route() {
+  if (!S.token || !S.user) { S.view = 'login'; render(); return; }
+  const m = location.hash.match(/^#\/a\/(\w+)/);
+  if (m) {
+    S.view = 'article'; S.article = null; S.noteFilter = 'Wszystkie'; render();
+    await guard(async () => { await loadArticle(m[1]); render(); });
+  } else { S.view = 'list'; S.article = null; S.pdf = null; render(); }
+}
+window.addEventListener('hashchange', route);
+(async function start() {
+  loadLocal();
+  if (S.token && S.owner && S.repo) {
+    try { S.user = await ghJson('/user'); await loadIndex(); } catch (e) { S.token = ''; toast(e.message); }
+  }
+  route();
+})();
+</script>
+</body>
+</html>
